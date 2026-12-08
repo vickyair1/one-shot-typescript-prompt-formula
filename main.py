@@ -1,60 +1,51 @@
 #!/usr/bin/env python3
-"""Writes the one-shot TypeScript prompt formula to /output/entry.txt.
+"""Writes the push challenger TS prompt formula to /output/entry.txt.
 
-The formula is paste-ready product text addressed to an AI coding agent:
-strict-flag rules with named bans, four verbatim gates (including a grep
-scan for escape hatches), a capped fix loop, and an exact proof receipt
-that ends in SHIPPED or NOT SHIPPED.
+Challenger design (998 chars): senior-engineer role with ask-nothing /
+log-assumptions / cut-scope one-shot behavior; @ts-* total ban closing the
+champion's @ts-nocheck hole; grep gate widened to `as [A-Za-z]` + `@ts-`;
+env parsing and a no-secrets rule; never-throw Result core with await-all;
+seeded tests at >=90% lines / >=85% branches with failing-test-first fixes;
+five gates including `npm run build`; paste-gate-tails anti-fake proof with
+an exact build/tsc/eslint/grep/tests/cov receipt.
 """
 
 import os
 from pathlib import Path
 
-FORMULA_LINES = [
-    "Build {{APP}} ({{STACK}}, {{ENTRY}}): ship proof not claims.",
-    "",
-    "RULES:",
-    "1. strict+noUncheckedIndexedAccess+exactOptionalPropertyTypes. "
-    "Ban any/as/@ts-ignore/@ts-expect-error/!/eslint-disable. "
-    "Parse input at boundary (unknown->typed).",
-    "2. Errors as values (Result<T,E>); never throw strings; "
-    "exhaustive switch+never; no silent catch.",
-    "3. Pure core, edge effects (inject IO/clock/random); justify deps.",
-    "4. Tests/export: happy+edge+failure, no real clock/network; "
-    ">=90% lines, 0 skipped.",
-    "",
-    "GATES verbatim, exit 0:",
-    "npx tsc --noEmit",
-    "npx eslint . --max-warnings=0",
-    "! grep -rnE '\\bany\\b|as [A-Z]|@ts-(ignore|expect-error)|eslint-disable' src",
-    "npm test -- --coverage",
-    "LOOP: red=fix root cause, never weaken gate, re-run ALL; "
-    "max 3 else stop+report blocker. Re-read diff: bans/untested branches?",
-    "PROOF, end exactly: tsc:0 eslint:0 grep:clean tests:Npass cov:X% "
-    "-> SHIPPED else NOT SHIPPED+failing gate.",
-    "Variants: CLI exit+--help; API status+schemas; UI states+a11y.",
-]
-
+FORMULA = (
+    "Senior TS engineer: build {{APP}} ({{STACK}}, {{ENTRY}}): ask nothing, "
+    "log assumptions; cut scope, never gates.\n"
+    "1. strict+noUncheckedIndexedAccess+exactOptionalPropertyTypes; ban "
+    "any/as/@ts-*/!/eslint-disable; parse input+env from unknown at "
+    "boundary; no secrets in code.\n"
+    "2. Result<T,E>, never throw; exhaustive+never; no silent catch; "
+    "await all.\n"
+    "3. Pure core, edge effects (inject IO/clock/random); justify deps; "
+    "no dead code.\n"
+    "4. Tests/export: happy+edge+failure, seeded; >=90% lines/85% "
+    "branches, 0 skipped; fix=failing test first.\n"
+    "GATES exit 0:\n"
+    "npm run build\n"
+    "npx tsc --noEmit\n"
+    "npx eslint . --max-warnings=0\n"
+    "! grep -rnE '\\bany\\b|as [A-Za-z]|@ts-|eslint-disable' src\n"
+    "npm test -- --coverage\n"
+    "LOOP: red=fix root cause, never weaken, re-run ALL; max 3 or "
+    "stop+report. Re-read diff: bans/untested.\n"
+    "PROOF: paste gate tails (invented=NOT SHIPPED); end: build:0 tsc:0 "
+    "eslint:0 grep:0 tests:N cov:L/B% -> SHIPPED else NOT SHIPPED+gate.\n"
+    "Variants: CLI exit0/1/2+--help; API status+schemas+400; UI states+a11y."
+)
 
 MAX_CHARS = 1000
 
 
-def build_formula() -> str:
-    return "\n".join(FORMULA_LINES)
-
-
 def guard_gate(text: str) -> bytes:
-    """Enforce the entry gate before anything is written.
-
-    The text must be 1..1000 characters, not only whitespace, and must
-    encode as UTF-8. Returns the exact bytes that will hit disk so the
-    write and the read-back check share one source of truth.
-    """
     if not text.strip():
         raise ValueError("formula is empty or whitespace only")
-    count = len(text)
-    if count > MAX_CHARS:
-        raise ValueError(f"formula is {count} chars, gate allows {MAX_CHARS}")
+    if len(text) > MAX_CHARS:
+        raise ValueError(f"formula is {len(text)} chars, gate allows {MAX_CHARS}")
     return text.encode("utf-8", errors="strict")
 
 
@@ -64,28 +55,17 @@ def output_path() -> Path:
 
 
 def main() -> None:
-    text = build_formula()
-    payload = guard_gate(text)
+    payload = guard_gate(FORMULA)
     target = output_path()
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes(payload)
-    verify_readback(target, payload)
-    print(f"wrote {len(text)} chars / {len(payload)} bytes to {target}")
-
-
-def verify_readback(target: Path, payload: bytes) -> None:
-    """Read the file back and demand byte identity with the payload.
-
-    Guards against partial writes, newline translation, or encoding
-    drift: what the judge reads must be exactly what was built.
-    """
     on_disk = target.read_bytes()
     if on_disk != payload:
         raise RuntimeError(
-            f"read-back mismatch: {len(on_disk)} bytes on disk, "
-            f"{len(payload)} expected"
+            f"read-back mismatch: {len(on_disk)} bytes on disk, {len(payload)} expected"
         )
     on_disk.decode("utf-8", errors="strict")
+    print(f"wrote {len(FORMULA)} chars / {len(payload)} bytes to {target}")
 
 
 if __name__ == "__main__":
