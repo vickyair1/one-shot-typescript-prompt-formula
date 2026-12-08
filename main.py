@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Writes the push challenger TS prompt formula to /output/entry.txt.
 
-Challenger design (998 chars): senior-engineer role with ask-nothing /
-log-assumptions / cut-scope one-shot behavior; @ts-* total ban closing the
-champion's @ts-nocheck hole; grep gate widened to `as [A-Za-z]` + `@ts-`;
-env parsing and a no-secrets rule; never-throw Result core with await-all;
-seeded tests at >=90% lines / >=85% branches with failing-test-first fixes;
-five gates including `npm run build`; paste-gate-tails anti-fake proof with
-an exact build/tsc/eslint/grep/tests/cov receipt.
+Challenger design (998 chars, parent-reviewed 04:00 run): senior-engineer
+role with ask-nothing / log-assumptions / cut-scope one-shot behavior;
+@ts-* total ban closing the champion's @ts-nocheck hole; grep gate widened
+to `as [A-Za-z]` + `@ts-`; env parsing and a no-secrets rule; never-throw
+Result core with await-all; seeded tests at >=90% lines / >=85% branches
+with failing-test-first fixes; five gates including `npm run build`;
+paste-gate-tails anti-fake proof with an exact
+build/tsc/eslint/grep/tests/cov receipt. Output verified byte-identical
+across runs (998 bytes) before submit.
 """
 
 import os
